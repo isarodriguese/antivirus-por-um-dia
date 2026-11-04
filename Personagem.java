@@ -1,12 +1,12 @@
-public class Personagem {
+public abstract class Personagem {
 	// Atributos
-	private int atk;
-	private int def;
-	private int x;
-	private int y; // DEPOIS verificar modif de acesso
+	protected int atk;
+	protected int def;
+	protected int x;
+	protected int y;
 
 	// Construtor
-	public Personagem (int atk, int def, int x, int y) {
+	protected Personagem(int atk, int def, int x, int y) {
 		this.atk = atk;
 		this.def = def;
 		this.x = x;
@@ -14,37 +14,33 @@ public class Personagem {
 	}
 
 	// Métodos GET
-	public int getAtk () {
+	public int getAtk() {
 		return this.atk;
 	}
 
-	public int getDef () {
+	public int getDef() {
 		return this.def;
 	}
 
-	public int getX () {
+	public int getX() {
 		return this.x;
 	}
 
-	public int getY () {
+	public int getY() {
 		return this.y;
 	}
 
 	// Diminui a DEF do personagem
-	public void perderDef (int atk) {
-		this.def = this.def - atk;
+	public void perderDef(int dano) {
+		this.def -= dano;
 	}
 
-	// Ataca o alvo
-	public void atacar (Personagem alvo) {
-		alvo.perderDef(this.atk);
-	}
+	// Ataca o alvo, abstrato pois é diferente para Inimigo e Jogador
+	public abstract void atacar(Personagem alvo);
 
-	// Verificar morte
-	public boolean estaVivo () {
+	// Verifica morte
+	public boolean estaVivo() {
 		if (this.def <= 0) return false;
 		return true;
 	}
-
-	// DEPOIS: Comparar posições
 }
