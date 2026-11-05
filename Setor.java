@@ -62,7 +62,7 @@ public abstract class Setor {
     }
 
     public void removerMortos() {
-        inimigos.removeIf(i -> !i.Vivo());
+        inimigos.removeIf(i -> !i.estaVivo());
     }
 
     public void adicionarJogador(Jogador j) {

@@ -1,5 +1,6 @@
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Random;
 
 public class Jogo{
     int maximoCiclos = 25;
@@ -7,36 +8,39 @@ public class Jogo{
     private Tabuleiro tabuleiro;
     private int cicloAtual; //ciclo atual
     private boolean modoJogo; //saber se o jogo esta acontecendo - falso quando jogo acabou
-    private Jogador winner;
+    private boolean vitoria;
     private String fimdeJogo; //imprimir o pq o jogo acabou
     private Scanner teclado; //entrada do teclado;
 
+    private Random aleatorio = new Random();  //?
+
     //construtor jogo:
     public Jogo(){
-        tabuleiro = new Tabuleiro(); //metodo criar tabuleiro duda
+        tabuleiro = new Tabuleiro(); 
+
+        Jogador p1 = new JogadorSimples(); 
+        Jogador p2 = new JogadorSuporte(p1); 
 
         jogadores = new ArrayList<>();
-
-        Jogador p1 = new JogadorSimples; //metodo isadora 
-        Jogador p2 = new JogadorSuporte; //metodo isadora
-
-        //adcionar jogadores na lista!!
         jogadores.add(p1);
         jogadores.add(p2);
 
+        tabuleiro.posicionarNoCentro(p1);
+        tabuleiro.posicionarNoCentro(p2);
+
         cicloAtual = 0;
         modoJogo = true;
-        winner = null; //?
+        vitoria = false;
         teclado = new Scanner(System.in);
     }
 
-    public void IniciarJogo(){
+    public void iniciarJogo(){
         System.out.println("Jogo Iniciado");
         while(modoJogo){
             cicloAtual = cicloAtual + 1;
-            System.out.println("Ciclo: " + cicloAtual + "/25");
+            System.out.println("----Ciclo: " + cicloAtual + "/25----");
             for(Jogador j : jogadores){
-                if (j.Vivo() && modoJogo) //metodo p saber se jogador ta vivo isadora
+                if (j.estaVivo() && modoJogo) 
                     turnoJogador(j);
             }
             if(modoJogo)
@@ -64,37 +68,47 @@ public class Jogo{
 
     private boolean jogadoresMortos(){
         for(Jogador j : jogadores){
-            if(j.Vivo()) //metodo p saber se jogador ta vivo isadora
+            if(j.estaVivo()) 
                 return false;
         }
 
         return true;
     }
 
-    private void turnoJogador(Jogador j){
-
-        //metodo p pegar o setor duda
-        Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); //metodos p pegar coordenadas dos jogadores isadora
-
-        System.out.println("vez do jogador: " + j.getNome()); //metodo pegar nome jogador isadora
-        if(setor.Inimigos())
-            Defesa(j, setor);
+    private void exibeResultado(){
+        System.out.println("----FIM DE JOGO----");
+        System.out.println("Motivo: " + fimdeJogo);
+        if(vitoria)
+            System.out.println("Parabéns!!");
         else
-            Livre(j, setor);
+            System.out.println("Derrota...");
+        
+        teclado.close();
     }
 
-    private void Defesa(Jogador j, Setor setor){
+    private void turnoJogador(Jogador j){
+        Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
+
+        System.out.println("\nVez do jogador: " + j.getNome() + " | ATK " + j.getAtk() + " | DEF " + j.getDef()); 
+        if(setor.Inimigos())
+            turnoDefesa(j, setor);
+        else
+            turnoLivre(j, setor);
+    }
+
+    //fazer depois
+    private void turnoDefesa(Jogador j, Setor setor){
         for(int acao = 1; acao <= 2; acao++){
             if(!setor.Inimigos()){ //metodo saber se o setor tem inimigos duda
-                System.out.println("setor sem inimigos.");
+                System.out.println("Setor sem inimigos.");
                 return;
             }
 
-            System.out.println("ação " + acao + "/2 do jogador " + j.getNome()); //metodo pegar nome jogador isadora
+            System.out.println("ação " + acao + "/2 do jogador " + j.getNome());
             System.out.println("1 - Atacar\n2 - Procurar");
             int opcaoMaxAcao = 2;
 
-            if (j.HabilidadeEspecial() && acao == 1){ //metodo saber se jogador tem hab especial isadora
+            if (j.temHabilidadeEspecial() && acao == 1){ 
                 System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }     
@@ -108,24 +122,24 @@ public class Jogo{
 
             switch(opcaoAcao){
                 case 1:
-                    acaoAtacar(j, setor); //metodo isadora
+                    j.atacar(j, setor); //passar virus alvo?????!!!!
                     break;
                 case 2:
-                    acaoProcurar(j, setor); //metodo isadora
+                    j.procurar(setor); 
                     break;
                 case 3:
-                    acaoRecuperarDefesa(j); //metodo isadora
+                    j.ganharDef(j); //aqui preciso passar como parametro um numero aleatorio?, preciso mexer no jogador tb
                     return;                
             }
         }
 
     }
 
-    private void Livre(Jogador j, Setor setor){
+    private void turnoLivre(Jogador j, Setor setor){
         System.out.println("1 - Mover\n2 - Procurar");
         int opcaoMaxAcao = 2;
 
-        if (j.HabilidadeEspecial()){ //metodo saber se jogador tem hab especial isadora
+        if (j.temHabilidadeEspecial()){ 
             System.out.println("3 - Recuperar defesa");
             opcaoMaxAcao = 3;
         }   
@@ -139,13 +153,13 @@ public class Jogo{
 
         switch(opcaoAcao){
             case 1:
-                acaoMover(j, setor); //metodo isadora
+                j.movimentar(j, setor); //passar novas coordenadas como parametro
                 break;
             case 2:
-                acaoProcurar(j, setor); //metodo isadora
+                j.procurar(setor);
                 break;
             case 3:
-                acaoRecuperarDefesa(j); //metodo isadora
+                j.ganharDef(j); //aqui preciso passar como parametro um numero aleatorio?, preciso mexer no jogador tb
                 return;                
         }
     }
