@@ -95,7 +95,6 @@ public class Jogo {
             turnoLivre(j, setor);
     }
 
-    //fazer depois
     private void turnoDefesa(Jogador j, Setor setor) {
         for(int acao = 1; acao <= 2; acao++){
             if(!setor.Inimigos()){ //metodo saber se o setor tem inimigos duda
@@ -168,7 +167,7 @@ public class Jogo {
 
         switch(opcaoAcao) {
             case 1:
-                j.movimentar(j, setor); //passar novas coordenadas como parametro
+                moverJogador(j, setor);
                 break;
             case 2:
                 j.procurar(setor);
@@ -195,5 +194,31 @@ public class Jogo {
             System.out.println("Jogador com defesa recuperada!");
         else
             System.out.println("P1 não está neste setor, não foi possível recuperar a defesa."); //nesse ou neste?
+    }
+
+    private void moverJogador(Jogador j, Setor setororigem){
+        System.out.println("Direções:");
+        for(int d = 0; d < Direcao.TOTAL; d++)
+            if(setororigem.temPorta(d))
+                System.out.println(d+1 + " - " + Direcao.getNome(d));
+                
+        System.out.println("Digite a opção: ");
+        int direcaoescolhida = teclado.nextInt() - 1;
+        while(!setororigem.temPorta(direcaoescolhida)){
+            System.out.println("Não há portas nessa direção.");
+            direcao = teclado.nextInt() - 1;
+        }
+
+        Setor setordestino = tabuleiro.mover(j, setororigem, setordestino);
+        if(setordestino == null){
+            System.out.println("Não foi possível mover.");
+            return;
+        }
+
+        System.out.println(j.getNome() + " foi para o setor [" + setordestino.getX() + "," + setordestino.getY() + "]");
+
+        if(tabuleiro.ehFonte(setordestino))
+            System.out.println("Você encontrou a fonte de infecção");
+        
     }
 }
