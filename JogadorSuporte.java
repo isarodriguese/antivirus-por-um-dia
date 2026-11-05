@@ -1,11 +1,12 @@
 public class JogadorSuporte extends Jogador {
-	// Valores iniciais definidos no enunciado
+	// Valores definidos no enunciado
 	private static final int ATK_INICIAL = 1;
 	private static final int DEF_INICIAL = 7;
 	private static final String NOME = "P2";
+	private static final int CURA = 2;
 
 	// Atributo
-	private JogadorSimples p1; // garante que Suporte só existe com Simples
+	private JogadorSimples p1; // Garante que Suporte só existe com Simples
 
 	// Construtor
 	public JogadorSuporte(JogadorSimples p1) {
@@ -13,8 +14,18 @@ public class JogadorSuporte extends Jogador {
 		this.p1 = p1;
 	}
 
-	public void recuperarDef() {
-		// DEPOIS
+	// +2 de DEF em si mesmo ou no P1 (se estiverem no mesmo setor)
+	// Retorna true se curou, false se não
+	public boolean recuperarDef(Jogador alvo) {
+		if (alvo == this.p1) {
+			if (estaoJuntos(alvo)) {
+				alvo.ganharDef(CURA);
+				return true;
+			}
+			return false;
+		}
+		this.ganharDef(CURA);
+		return true;
 	}
 
 	// Tem habilidade especial
