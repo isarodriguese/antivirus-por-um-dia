@@ -1,4 +1,3 @@
-
 public class SetorNormal extends Setor {
 	// Construtor
 	public SetorNormal(int x, int y) {

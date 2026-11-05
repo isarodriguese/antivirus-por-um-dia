@@ -35,7 +35,7 @@ public abstract class Setor {
 		return this.y;
 	}
 
-	public boolean isVisitado() {
+	public boolean foiVisitado() {
 		return this.visitado;
 	}
 
