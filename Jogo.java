@@ -2,18 +2,19 @@ import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Jogo{
-    int maximoCiclos = 25;
+public class Jogo {
+	// Atributos
+    private static final int MAX_CICLOS = 25;
     private ArrayList<Jogador> jogadores; 
     private Tabuleiro tabuleiro;
     private int cicloAtual; 
     private boolean modoJogo;
     private boolean vitoria;
-    private String fimdeJogo;
+    private String fimDeJogo;
     private Scanner teclado; 
 
-    //construtor jogo:
-    public Jogo(){
+    // Construtor
+    public Jogo() {
         tabuleiro = new Tabuleiro(); 
 
         JogadorSimples p1 = new JogadorSimples(); 
@@ -32,7 +33,7 @@ public class Jogo{
         teclado = new Scanner(System.in);
     }
 
-    public void iniciarJogo(){
+    public void executaJogo() {
         System.out.println("Jogo Iniciado");
         while(modoJogo){
             cicloAtual = cicloAtual + 1;
@@ -50,22 +51,22 @@ public class Jogo{
         exibeResultado();
     }
 
-    public void verificaFimCiclo(){
+    public void verificaFimCiclo() {
         if(!modoJogo)
             return;
 
-        if(jogadoresMortos()){
+        if(jogadoresMortos()) {
             modoJogo = false;
-            fimdeJogo = "jogadores eliminados.";
+            fimDeJogo = "jogadores eliminados.";
         }
-        else if(cicloAtual >= maximoCiclos){
+        else if(cicloAtual >= MAX_CICLOS) {
             modoJogo = false;
-            fimdeJogo = "limite de ciclos atingidos.";
+            fimDeJogo = "limite de ciclos atingidos.";
         }
     }
 
-    private boolean jogadoresMortos(){
-        for(Jogador j : jogadores){
+    private boolean jogadoresMortos() {
+        for(Jogador j : jogadores) {
             if(j.estaVivo()) 
                 return false;
         }
@@ -73,9 +74,9 @@ public class Jogo{
         return true;
     }
 
-    private void exibeResultado(){
+    private void exibeResultado() {
         System.out.println("----FIM DE JOGO----");
-        System.out.println("Motivo: " + fimdeJogo);
+        System.out.println("Motivo: " + fimDeJogo);
         if(vitoria)
             System.out.println("Parabéns!!");
         else
@@ -84,7 +85,7 @@ public class Jogo{
         teclado.close();
     }
 
-    private void turnoJogador(Jogador j){
+    private void turnoJogador(Jogador j) {
         Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
 
         System.out.println("\nVez do jogador: " + j.getNome() + " | ATK " + j.getAtk() + " | DEF " + j.getDef()); 
@@ -95,7 +96,7 @@ public class Jogo{
     }
 
     //fazer depois
-    private void turnoDefesa(Jogador j, Setor setor){
+    private void turnoDefesa(Jogador j, Setor setor) {
         for(int acao = 1; acao <= 2; acao++){
             if(!setor.Inimigos()){ //metodo saber se o setor tem inimigos duda
                 System.out.println("Setor sem inimigos.");
@@ -106,19 +107,19 @@ public class Jogo{
             System.out.println("1 - Atacar\n2 - Procurar");
             int opcaoMaxAcao = 2;
 
-            if (j.temHabilidadeEspecial() && acao == 1){ 
+            if (j.temHabilidadeEspecial() && acao == 1) { 
                 System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }     
 
             System.out.println("Digite a opção: ");
             int opcaoAcao = teclado.nextInt();
-            while(opcaoAcao < 1 || opcaoAcao > opcaoMaxAcao){
+            while(opcaoAcao < 1 || opcaoAcao > opcaoMaxAcao) {
                 System.out.println("Opção inválida, escolha entre 1 e " + opcaoMaxAcao + ": ");
                 opcaoAcao = teclado.nextInt();
             }
 
-            switch(opcaoAcao){
+            switch(opcaoAcao) {
                 case 1:
                     atacarVirus(j, setor);
                     break;
@@ -132,14 +133,14 @@ public class Jogo{
         }
     }
 
-    private void atacarVirus(Jogador j, Setor setor){
+    private void atacarVirus(Jogador j, Setor setor) {
         List<Inimigo> inimigos = setor.getInimigos();
         Inimigo alvo = inimigos.get(inimigos.size() - 1);
 
         //linha para teste  
         System.out.println("DEF atual do inimigo: " + alvo.getDef());
 
-        if(setor.ataqueAcerta()){
+        if(setor.ataqueAcerta()) {
             j.atacar(alvo);
             System.out.println("Alvo atingido! DEF do vírus: " + alvo.getDef());
         }
@@ -149,7 +150,7 @@ public class Jogo{
         setor.removerMortos();
     }
 
-    private void turnoLivre(Jogador j, Setor setor){
+    private void turnoLivre(Jogador j, Setor setor) {
         System.out.println("1 - Mover\n2 - Procurar");
         int opcaoMaxAcao = 2;
 
@@ -160,12 +161,12 @@ public class Jogo{
 
         System.out.println("Digite a opção: ");
         int opcaoAcao = teclado.nextInt();
-        while(opcaoAcao < 1 || opcaoAcao > opcaoMaxAcao){
+        while(opcaoAcao < 1 || opcaoAcao > opcaoMaxAcao) {
             System.out.println("Opção inválida, escolha entre 1 e " + opcaoMaxAcao + ": ");
             opcaoAcao = teclado.nextInt();
         }
 
-        switch(opcaoAcao){
+        switch(opcaoAcao) {
             case 1:
                 j.movimentar(j, setor); //passar novas coordenadas como parametro
                 break;
@@ -178,7 +179,7 @@ public class Jogo{
         }
     }
 
-    private void recuperarDefesa(Jogador j){
+    private void recuperarDefesa(Jogador j) {
         JogadorSuporte suporte = (JogadorSuporte) j;
 
         System.out.println("Recuperar defesa de:\n1- P2 (Você)\n2- P1");

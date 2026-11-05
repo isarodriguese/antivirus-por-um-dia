@@ -5,9 +5,9 @@
     Maria Eduarda Prada da Silva|   GRR 20252587
 */
 
-public class Principal{
-    public static void main(String[] args){
+public class Principal {
+    public static void main(String[] args) {
         Jogo jogo = new Jogo();
-        jogo.iniciarJogo();
+        jogo.executaJogo();
     }
 }
