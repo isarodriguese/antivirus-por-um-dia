@@ -42,21 +42,21 @@ public abstract class Jogador extends Personagem {
 
 			// Sorteado: 1 a 3 = nada, 4 = +1 DEF, 5 = +2 DEF, 6 = -1 DEF para todos os vírus
 			switch (numero) {
-			case 4:
-				ganharDef(1);
-				break;
-			case 5:
-				ganharDef(2);
-				break;
-			case 6:
-				List<Inimigo> inimigos = atual.getInimigos();
+				case 4:
+					ganharDef(1);
+					break;
+				case 5:
+					ganharDef(2);
+					break;
+				case 6:
+					List<Inimigo> inimigos = atual.getInimigos();
 
-				for (Inimigo virus : inimigos) {
-					virus.perderDef(1);
-				}
-				break;
-			default:
-				break;
+					for (Inimigo virus : inimigos) {
+						virus.perderDef(1);
+					}
+					break;
+				default:
+					break;
 			}
 			return numero;
 		}

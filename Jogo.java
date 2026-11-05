@@ -1,6 +1,7 @@
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class Jogo {
 	// Atributos
@@ -11,7 +12,8 @@ public class Jogo {
     private boolean modoJogo;
     private boolean vitoria;
     private String fimDeJogo;
-    private Scanner teclado; 
+    private Scanner teclado;
+	private Random aleatorio = new Random();
 
     // Construtor
     public Jogo() {
@@ -89,12 +91,12 @@ public class Jogo {
         Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
 
         System.out.println("\nVez do jogador: " + j.getNome() + " | ATK " + j.getAtk() + " | DEF " + j.getDef()); 
-        if(setor.Inimigos())
-            turnoDefesa(j, setor, 2);
+        if(setor.foiVisitado())
+			turnoSetorVisitado(j, setor);
         //else if(!setor.Inimigos() && !setor.foiVisitado())
         //   turnoLivre(j, setor);
         else
-            turnoSetorVisitado(j, setor);
+            turnoNovoSetor(j, setor, 2);
     }
 
     private void turnoSetorVisitado(Jogador j, Setor setor){
@@ -117,14 +119,14 @@ public class Jogo {
             acao = acao + 1;
             switch(opcaoAcao){
                 case 1:
-                    j.procurar(setor);
+                    procurarNoSetor(j, setor);
                     break;
                 case 2:
                     setor = moverJogador(j, setor);
                     if(setor.Inimigos()){
                         System.out.println("Há " + setor.getInimigos().size() + " vírus neste setor");
                         if(acao <= 2)
-                            turnoDefesa(j, setor, 1);
+                            turnoNovoSetor(j, setor, 1);
                         return;
                     }
                     break;
@@ -135,7 +137,7 @@ public class Jogo {
         }
     }
 
-    private void turnoDefesa(Jogador j, Setor setor, int acoes) {
+    private void turnoNovoSetor(Jogador j, Setor setor, int acoes) {
         int acao = 1;
         while(acao <= acoes){
             if(!setor.Inimigos()){ 
@@ -148,7 +150,7 @@ public class Jogo {
                     opcao = teclado.nextInt();
                 }
                 if(opcao == 1)
-                    j.procurar(setor);
+                    procurarNoSetor(j, setor);
                 else
                     moverJogador(j, setor);
                 return;
@@ -177,7 +179,7 @@ public class Jogo {
                     atacarVirus(j, setor);
                     break;
                 case 2:
-                    j.procurar(setor); 
+                    procurarNoSetor(j, setor); 
                     break;
                 case 3:
                     recuperarDefesa(j);
@@ -267,7 +269,7 @@ public class Jogo {
                     moverJogador(j, setor);
                     break;
                 case 2:
-                    j.procurar(setor);
+                    procurarNoSetor(j, setor);
                     break;
                 case 3:
                     recuperarDefesa(j);
@@ -293,6 +295,31 @@ public class Jogo {
         else
             System.out.println("P1 não está neste setor, não foi possível recuperar a defesa."); //nesse ou neste?
     }
+
+	private void procurarNoSetor(Jogador j, Setor atual) {
+		teclado.nextLine();
+		System.out.println("Digite Enter para rolar o dado!");
+		teclado.nextLine();
+
+		int numero = j.procurar(atual);
+		atual.removerMortos();
+
+		System.out.print("Você tirou "+numero+" e ");
+		switch (numero) {
+			case 4:
+				System.out.println("ganhou 1 de DEF!");
+				break;
+			case 5:
+				System.out.println("ganhou 2 de DEF!");
+				break;
+			case 6:
+				System.out.println("fez todos os inimigos perderem 1 de DEF!");
+				break;
+			default:
+				System.out.println("não ganhou nada.");
+				break;
+		}
+	}
 
     private Setor moverJogador(Jogador j, Setor setororigem){
         System.out.println("Direções:");
