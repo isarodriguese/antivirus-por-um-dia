@@ -1,26 +1,23 @@
 import java.util.Scanner;
 import java.util.ArrayList;
-import java.util.Random;
 import java.util.List;
 
 public class Jogo{
     int maximoCiclos = 25;
-    private ArrayList<Jogador> jogadores; //lista de jogadores - array?
+    private ArrayList<Jogador> jogadores; 
     private Tabuleiro tabuleiro;
-    private int cicloAtual; //ciclo atual
-    private boolean modoJogo; //saber se o jogo esta acontecendo - falso quando jogo acabou
+    private int cicloAtual; 
+    private boolean modoJogo;
     private boolean vitoria;
-    private String fimdeJogo; //imprimir o pq o jogo acabou
-    private Scanner teclado; //entrada do teclado;
-
-    private Random aleatorio = new Random();  //?
+    private String fimdeJogo;
+    private Scanner teclado; 
 
     //construtor jogo:
     public Jogo(){
         tabuleiro = new Tabuleiro(); 
 
         JogadorSimples p1 = new JogadorSimples(); 
-        Jogador p2 = new JogadorSuporte(p1); 
+        JogadorSuporte p2 = new JogadorSuporte(p1); 
 
         jogadores = new ArrayList<>();
         jogadores.add(p1);
