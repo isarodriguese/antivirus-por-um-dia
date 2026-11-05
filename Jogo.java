@@ -91,12 +91,12 @@ public class Jogo {
         Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
 
         System.out.println("\nVez do jogador: " + j.getNome() + " | ATK " + j.getAtk() + " | DEF " + j.getDef()); 
-        if(setor.foiVisitado())
-			turnoSetorVisitado(j, setor);
+        if(setor.Inimigos())
+			turnoNovoSetor(j, setor, 2);
         //else if(!setor.Inimigos() && !setor.foiVisitado())
         //   turnoLivre(j, setor);
         else
-            turnoNovoSetor(j, setor, 2);
+			turnoSetorVisitado(j, setor);
     }
 
     private void turnoSetorVisitado(Jogador j, Setor setor){
@@ -105,7 +105,7 @@ public class Jogo {
             System.out.println("1 - Procurar\n2- Mover");
             int opcaoMaxAcao = 2;
 
-            if (j.temHabilidadeEspecial()){ 
+            if (j.temHabilidadeEspecial() && acao == 1){ 
                 System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }
@@ -123,6 +123,7 @@ public class Jogo {
                     break;
                 case 2:
                     setor = moverJogador(j, setor);
+					if(!modoJogo) return;   // o jogador encontrou a fonte
                     if(setor.Inimigos()){
                         System.out.println("Há " + setor.getInimigos().size() + " vírus neste setor");
                         if(acao <= 2)
@@ -132,7 +133,7 @@ public class Jogo {
                     break;
                 case 3:
                     recuperarDefesa(j);
-                    break;               
+                    return;               
             }
         }
     }
@@ -149,12 +150,14 @@ public class Jogo {
                     System.out.println("Opção inválida, escolha entre 1 e 2: ");
                     opcao = teclado.nextInt();
                 }
+				acao = acao + 1; 
                 if(opcao == 1)
                     procurarNoSetor(j, setor);
-                else
-                    moverJogador(j, setor);
-                return;
-                
+                else {
+                    setor = moverJogador(j, setor);
+					if(!modoJogo) return;
+				}
+                continue;
             }
 
             System.out.println("ação " + acao + "/" + acoes +  "do jogador " + j.getNome());
@@ -202,6 +205,7 @@ public class Jogo {
                     Inimigo virus = inimigos.get(i);
                     System.out.println("Vírus " + (i + 1) + " -> ATK: " + virus.getAtk() + " | DEF: " + virus.getDef());
                     for(Jogador alvo : alvos){
+						if(!alvo.estaVivo()) continue; //verifica se jogador está vivo, se não estiver não ataca
                         houveAtaque = true;
                         int defAntes = alvo.getDef();
                         virus.atacar(alvo);
@@ -231,7 +235,7 @@ public class Jogo {
 
     private void atacarVirus(Jogador j, Setor setor) {
         List<Inimigo> inimigos = setor.getInimigos();
-        Inimigo alvo = inimigos.get(inimigos.size() - 1);
+        Inimigo alvo = inimigos.get(aleatorio.nextInt(inimigos.size())); // Pega um inimigo aleatório
 
         //linha para teste  
         System.out.println("DEF atual do inimigo: " + alvo.getDef());
