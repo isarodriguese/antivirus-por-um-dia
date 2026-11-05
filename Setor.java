@@ -1,77 +1,111 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 public abstract class Setor {
-    private static final Random aleatorio = new Random();
+	// Atributos
+	private int x;
+	private int y;
+	private boolean[] portas;
+	private boolean visitado;
+	private ArrayList<Inimigo> inimigos;
+	private ArrayList<Jogador> jogadores;
+	private Random aleatorio = new Random();
 
-    private final int x;
-    private final int y;
-    private final boolean[] portas = new boolean[Direcao.values().length];
-    private boolean visitado;
-    private final ArrayList<Inimigo> inimigos = new ArrayList<>();
-    private final ArrayList<Jogador> jogadores = new ArrayList<>();
+	// Construtor
+	public Setor(int x, int y) {
+		this.x = x;
+		this.y = y;
+		this.portas = new boolean[Direcao.TOTAL];
+		this.visitado = false;
+		this.inimigos = new ArrayList<>();
+		this.jogadores = new ArrayList<>();
+	}
 
-    public Setor(int x, int y) {
-        this.x = x;
-        this.y = y;
-        this.visitado = false;
-    }
+	// Varia por tipo de setor
+	public abstract String getTipo();
+	public abstract boolean podeProcurar();
+	public abstract boolean ataqueAcerta();
 
-    // varia por tipo
-    public abstract String getTipo(); // normal, oculto ou privado
-    public abstract boolean podeProcurar();
-    public abstract boolean ataqueAcerta();
+	public int getX() {
+		return this.x;
+	}
 
-    // posicao
-    public int getX() { return x; }
-    public int getY() { return y; }
+	public int getY() {
+		return this.y;
+	}
 
-    public void abrirPorta(Direcao d) { portas[d.ordinal()] = true; }
-    public boolean temPorta(Direcao d) { return portas[d.ordinal()]; }
+	public boolean isVisitado() {
+		return this.visitado;
+	}
 
-    public boolean isVisitado() { return visitado; }
+	// Portas
+	public void abrirPorta(int direcao) {
+		this.portas[direcao] = true;
+	}
 
-    // Setor inicial marca como visitado sem gerar inimigos
-    public void marcarVisitado() { visitado = true; }
+	public boolean temPorta(int direcao) {
+		if (direcao < 0 || direcao >= Direcao.TOTAL) return false;
+		return this.portas[direcao];
+	}
 
-    // Primeira visita revela as portas e gera de 1 a 3 inimigos, retorna true se era a primeira visita
-    public boolean visitar() {
-        if (visitado) return false;
-        visitado = true;
-        gerarInimigos();
-        return true;
-    }
+	public boolean portaVisivel(int direcao) {
+		return this.visitado && temPorta(direcao);
+	}
 
-    private void gerarInimigos() {
-        int quantidade = aleatorio.nextInt(3) + 1;
-        for (int i = 0; i < quantidade; i++) {
-            inimigos.add(new Inimigo()); // inimigo sorteia ATK=DEF de 1 a 3 no construtor
-        }
-    }
+	// Setor inicial: marca como visitado sem gerar inimigos
+	public void marcarVisitado() {
+		this.visitado = true;
+	}
 
-    // se ainda existe algum inimigo vivo no setor
-    public boolean Inimigos() {
-        removerMortos();
-        return !inimigos.isEmpty();
-    }
+	// Primeira visita: gera de 1 a 3 inimigos
+	// Retorna true se era a primeira visita
+	public boolean visitar() {
+		if (this.visitado) return false;
+		this.visitado = true;
+		gerarInimigos();
+		return true;
+	}
 
-    public List<Inimigo> getInimigos() {
-        return Collections.unmodifiableList(inimigos);
-    }
+	private void gerarInimigos() {
+		int quantidade = aleatorio.nextInt(3) + 1;
+		for (int i = 0; i < quantidade; i++) {
+			this.inimigos.add(new Inimigo(this.x, this.y));
+		}
+	}
 
-    public void removerMortos() {
-        inimigos.removeIf(i -> !i.estaVivo());
-    }
+	// Remove os inimigos mortos
+	public void removerMortos() {
+		for (int i = this.inimigos.size() - 1; i >= 0; i--) {
+			if (!this.inimigos.get(i).estaVivo()) {
+				this.inimigos.remove(i);
+			}
+		}
+	}
 
-    public void adicionarJogador(Jogador j) {
-        if (!jogadores.contains(j)) jogadores.add(j);
-    }
+	// Limpa os mortos e retorna true se ainda existe inimigo vivo no setor
+	public boolean Inimigos() {
+		removerMortos();
+		return !this.inimigos.isEmpty();
+	}
 
-    public void removerJogador(Jogador j) { jogadores.remove(j); }
+	// Retorna uma cópia da lista
+	public List<Inimigo> getInimigos() {
+		return new ArrayList<>(this.inimigos);
+	}
 
-    public List<Jogador> getJogadores() {
-        return Collections.unmodifiableList(jogadores);
-    }
+	// Jogadores presentes no setor
+	public void adicionarJogador(Jogador j) {
+		if (!this.jogadores.contains(j)) {
+			this.jogadores.add(j);
+		}
+	}
+
+	public void removerJogador(Jogador j) {
+		this.jogadores.remove(j);
+	}
+
+	public List<Jogador> getJogadores() {
+		return new ArrayList<>(this.jogadores);
+	}
 }

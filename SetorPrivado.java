@@ -1,8 +1,19 @@
-// nao e possivel procurar
+// Restrição: não é possível procurar neste setor
 public class SetorPrivado extends Setor {
-    public SetorPrivado(int x, int y) { super(x, y); }
+	// Construtor
+	public SetorPrivado(int x, int y) {
+		super(x, y);
+	}
 
-    @Override public String getTipo() { return "Privado"; }
-    @Override public boolean podeProcurar() { return false; }
-    @Override public boolean ataqueAcerta() { return true; }
+	public String getTipo() {
+		return "Privado";
+	}
+
+	public boolean podeProcurar() {
+		return false;
+	}
+
+	public boolean ataqueAcerta() {
+		return true;
+	}
 }

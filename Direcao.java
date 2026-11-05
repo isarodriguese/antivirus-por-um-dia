@@ -1,31 +1,39 @@
+// X representa a linha e Y representa a coluna.
+public class Direcao {
+	// Constantes
+	public static final int NORTE = 0;
+	public static final int SUL = 1;
+	public static final int LESTE = 2;
+	public static final int OESTE = 3;
+	public static final int TOTAL = 4;
 
-// Direcoes possiveis de uma porta
-public enum Direcao {
-    NORTE(-1, 0, "Norte"),
-    SUL(1, 0, "Sul"),
-    LESTE(0, 1, "Leste"),
-    OESTE(0, -1, "Oeste");
+	// Deslocamento na linha
+	public static int getDx(int direcao) {
+		if (direcao == NORTE) return -1;
+		if (direcao == SUL) return 1;
+		return 0;
+	}
 
-    private final int dx;
-    private final int dy;
-    private final String nome;
+	// Deslocamento na coluna
+	public static int getDy(int direcao) {
+		if (direcao == LESTE) return 1;
+		if (direcao == OESTE) return -1;
+		return 0;
+	}
 
-    Direcao(int dx, int dy, String nome) {
-        this.dx = dx;
-        this.dy = dy;
-        this.nome = nome;
-    }
+	public static String getNome(int direcao) {
+		if (direcao == NORTE) return "Norte";
+		if (direcao == SUL) return "Sul";
+		if (direcao == LESTE) return "Leste";
+		if (direcao == OESTE) return "Oeste";
+		return "Direcao invalida";
+	}
 
-    public int getDx() { return dx; }
-    public int getDy() { return dy; }
-    public String getNome() { return nome; }
-
-    public Direcao oposta() {
-        switch (this) {
-            case NORTE: return SUL;
-            case SUL:   return NORTE;
-            case LESTE: return OESTE;
-            default:    return LESTE;
-        }
-    }
+	public static int oposta(int direcao) {
+		if (direcao == NORTE) return SUL;
+		if (direcao == SUL) return NORTE;
+		if (direcao == LESTE) return OESTE;
+		if (direcao == OESTE) return LESTE;
+		return -1;
+	}
 }
