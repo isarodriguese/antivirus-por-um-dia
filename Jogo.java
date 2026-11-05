@@ -1,6 +1,7 @@
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.List;
 
 public class Jogo{
     int maximoCiclos = 25;
@@ -18,7 +19,7 @@ public class Jogo{
     public Jogo(){
         tabuleiro = new Tabuleiro(); 
 
-        Jogador p1 = new JogadorSimples(); 
+        JogadorSimples p1 = new JogadorSimples(); 
         Jogador p2 = new JogadorSuporte(p1); 
 
         jogadores = new ArrayList<>();
@@ -122,17 +123,33 @@ public class Jogo{
 
             switch(opcaoAcao){
                 case 1:
-                    j.atacar(j, setor); //passar virus alvo?????!!!!
+                    atacarVirus(j, setor);
                     break;
                 case 2:
                     j.procurar(setor); 
                     break;
                 case 3:
-                    j.ganharDef(j); //aqui preciso passar como parametro um numero aleatorio?, preciso mexer no jogador tb
+                    recuperarDefesa(j); 
                     return;                
             }
         }
+    }
 
+    private void atacarVirus(Jogador j, Setor setor){
+        List<Inimigo> inimigos = setor.getInimigos();
+        Inimigo alvo = inimigos.get(inimigos.size() - 1);
+
+        //linha para teste  
+        System.out.println("DEF atual do inimigo: " + alvo.getDef());
+
+        if(setor.ataqueAcerta()){
+            j.atacar(alvo);
+            System.out.println("Alvo atingido! DEF do vírus: " + alvo.getDef());
+        }
+        else
+            System.out.println("O ataque falhou.");
+        
+        setor.removerMortos();
     }
 
     private void turnoLivre(Jogador j, Setor setor){
@@ -159,8 +176,26 @@ public class Jogo{
                 j.procurar(setor);
                 break;
             case 3:
-                j.ganharDef(j); //aqui preciso passar como parametro um numero aleatorio?, preciso mexer no jogador tb
+                recuperarDefesa(j);
                 return;                
         }
+    }
+
+    private void recuperarDefesa(Jogador j){
+        JogadorSuporte suporte = (JogadorSuporte) j;
+
+        System.out.println("Recuperar defesa de:\n1- P2 (Você)\n2- P1");
+        int escolhaDef = teclado.nextInt();
+
+        Jogador alvo;
+        if(escolhaDef == 1)
+            alvo = j;
+        else
+            alvo = jogadores.get(0);
+        
+        if(suporte.recuperarDef(alvo))
+            System.out.println("Jogador com defesa recuperada!");
+        else
+            System.out.println("P1 não está neste setor, não foi possível recuperar a defesa."); //nesse ou neste?
     }
 }
