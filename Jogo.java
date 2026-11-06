@@ -147,7 +147,8 @@ public class Jogo {
         while(acao <= acoes){
             if(!setor.Inimigos()){ 
                 System.out.println();
-                System.out.println("Setor sem inimigos.");
+                interfaceJogo.imprimeCabecalho();
+                interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
                 System.out.println("1 - Procurar\n2 - Mover");
                 System.out.println("Digite a opção: ");
                 int opcao = teclado.nextInt();
@@ -166,7 +167,7 @@ public class Jogo {
             }
 
             System.out.println();
-            System.out.println("ação " + acao + "/" + acoes +  "do jogador " + j.getNome());
+            System.out.println("ação " + acao + "/" + acoes +  " do jogador " + j.getNome());
             System.out.println("1 - Atacar\n2 - Procurar");
             int opcaoMaxAcao = 2;
 
@@ -215,9 +216,10 @@ public class Jogo {
                         virus.atacar(alvo);
 
                         if(alvo.getDef() < defAntes)
-                            System.out.println("Vírus atacou! DEF antes: " + defAntes + "DEF agora: " + alvo.getDef());
+                            System.out.println("Vírus atacou! DEF antes: " + defAntes + " DEF agora: " + alvo.getDef());
                         
                         if(!alvo.estaVivo())
+                            setor.removerJogador(alvo);
                             System.out.println("Jogador alvo eliminado.");
                     }
                 }
