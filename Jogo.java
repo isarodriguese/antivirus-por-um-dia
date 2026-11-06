@@ -103,7 +103,9 @@ public class Jogo {
 
     private void turnoSetorVisitado(Jogador j, Setor setor){
         int acao = 1;
+        System.out.println("----------------oi------------------");
         while(acao <= 2){
+            System.out.println("----------------abc------------------");
             System.out.println("\n----Ação " + acao + "/2 do jogador " + j.getNome() + "----");
             exibeProcurar(1, setor);
             System.out.println("2 - Mover");
@@ -140,7 +142,6 @@ public class Jogo {
         int acao = acaoAtual;
         while(acao <= 2){
             if(!setor.Inimigos()){
-
                 System.out.println();
                 interfaceJogo.imprimeCabecalho();
                 interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
@@ -208,6 +209,13 @@ public class Jogo {
 							System.out.println("Vírus errou o ataque em " + alvo.getNome() + ".");
                         if(!alvo.estaVivo()) {
                             setor.removerJogador(alvo);
+                            String nomealvo = alvo.getNome();
+                            String p1 = "P1";
+                            if(nomealvo.equals(p1)){
+                                modoJogo = false;
+                                fimDeJogo = "P1 foi eliminado";
+                            }
+
                             System.out.println("Jogador "+ alvo.getNome() +" eliminado.");
                         }
                     }
@@ -235,11 +243,14 @@ public class Jogo {
         if(setor.ataqueAcerta()) {
             j.atacar(alvo);
             System.out.println("Alvo atingido! DEF do vírus: " + alvo.getDef());
+            if(alvo.getDef() <= 0)
+                alvo.estaVivo() = false;
         }
         else
             System.out.println("O ataque falhou.");
         
         setor.removerMortos();
+        System.out.println("Inimigos no setor: " + inimigos.size());
         interfaceJogo.imprimeCabecalho();
         interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
     }
