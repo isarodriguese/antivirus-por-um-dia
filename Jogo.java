@@ -8,6 +8,7 @@ public class Jogo {
     private static final int MAX_CICLOS = 25;
     private ArrayList<Jogador> jogadores; 
     private Tabuleiro tabuleiro;
+    private InterfaceJogo interfaceJogo;
     private int cicloAtual; 
     private boolean modoJogo;
     private boolean vitoria;
@@ -18,6 +19,7 @@ public class Jogo {
     // Construtor
     public Jogo() {
         tabuleiro = new Tabuleiro(); 
+        interfaceJogo = new InterfaceTerminal();
 
         JogadorSimples p1 = new JogadorSimples(); 
         JogadorSuporte p2 = new JogadorSuporte(p1); 
@@ -36,9 +38,9 @@ public class Jogo {
     }
 
     public void executaJogo() {
-        System.out.println("Jogo Iniciado");
         while(modoJogo){
             cicloAtual = cicloAtual + 1;
+            System.out.println();
             System.out.println("----Ciclo: " + cicloAtual + "/25----");
             for(Jogador j : jogadores){
                 if (j.estaVivo() && modoJogo) 
@@ -90,7 +92,9 @@ public class Jogo {
     private void turnoJogador(Jogador j) {
         Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
 
-        System.out.println("\nVez do jogador: " + j.getNome() + " | ATK " + j.getAtk() + " | DEF " + j.getDef()); 
+        System.out.println("\nVez do jogador: " + j.getNome());
+        interfaceJogo.imprimeCabecalho();
+        interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
         if(setor.Inimigos())
 			turnoNovoSetor(j, setor, 2);
         //else if(!setor.Inimigos() && !setor.foiVisitado())
@@ -102,6 +106,7 @@ public class Jogo {
     private void turnoSetorVisitado(Jogador j, Setor setor){
         int acao = 1;
         while(acao <= 2){
+            System.out.println();
             System.out.println("1 - Procurar\n2- Mover");
             int opcaoMaxAcao = 2;
 
@@ -125,7 +130,6 @@ public class Jogo {
                     setor = moverJogador(j, setor);
 					if(!modoJogo) return;   // o jogador encontrou a fonte
                     if(setor.Inimigos()){
-                        System.out.println("Há " + setor.getInimigos().size() + " vírus neste setor");
                         if(acao <= 2)
                             turnoNovoSetor(j, setor, 1);
                         return;
@@ -142,6 +146,7 @@ public class Jogo {
         int acao = 1;
         while(acao <= acoes){
             if(!setor.Inimigos()){ 
+                System.out.println();
                 System.out.println("Setor sem inimigos.");
                 System.out.println("1 - Procurar\n2 - Mover");
                 System.out.println("Digite a opção: ");
@@ -160,6 +165,7 @@ public class Jogo {
                 continue;
             }
 
+            System.out.println();
             System.out.println("ação " + acao + "/" + acoes +  "do jogador " + j.getNome());
             System.out.println("1 - Atacar\n2 - Procurar");
             int opcaoMaxAcao = 2;
@@ -201,9 +207,7 @@ public class Jogo {
                 List<Jogador> alvos = jogadoresVivos(setor);
                 List<Inimigo> inimigos = setor.getInimigos();
                 for(int i = 0; i < inimigos.size(); i++){
-                    System.out.println("quantidade de virus no setor: " + inimigos.size());
                     Inimigo virus = inimigos.get(i);
-                    System.out.println("Vírus " + (i + 1) + " -> ATK: " + virus.getAtk() + " | DEF: " + virus.getDef());
                     for(Jogador alvo : alvos){
 						if(!alvo.estaVivo()) continue; //verifica se jogador está vivo, se não estiver não ataca
                         houveAtaque = true;
@@ -237,9 +241,6 @@ public class Jogo {
         List<Inimigo> inimigos = setor.getInimigos();
         Inimigo alvo = inimigos.get(aleatorio.nextInt(inimigos.size())); // Pega um inimigo aleatório
 
-        //linha para teste  
-        System.out.println("DEF atual do inimigo: " + alvo.getDef());
-
         if(setor.ataqueAcerta()) {
             j.atacar(alvo);
             System.out.println("Alvo atingido! DEF do vírus: " + alvo.getDef());
@@ -248,6 +249,8 @@ public class Jogo {
             System.out.println("O ataque falhou.");
         
         setor.removerMortos();
+        interfaceJogo.imprimeCabecalho();
+        interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
     }
 
     /*private void turnoLivre(Jogador j, Setor setor) {
@@ -344,13 +347,14 @@ public class Jogo {
             return setororigem;
         }
 
-        System.out.println(j.getNome() + " foi para o setor [" + setordestino.getX() + "," + setordestino.getY() + "]");
-
         if(tabuleiro.ehFonte(setordestino)){
             System.out.println("Você encontrou a fonte de infecção");
             vitoria = true;
             modoJogo = false;
             fimDeJogo = j.getNome() + " encontrou a fonte de infecção.";
+        } else {
+            interfaceJogo.imprimeCabecalho();
+            interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
         }
         return setordestino;
     }

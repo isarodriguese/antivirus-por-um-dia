@@ -108,4 +108,8 @@ public abstract class Setor {
 	public List<Jogador> getJogadores() {
 		return new ArrayList<>(this.jogadores);
 	}
+
+	public boolean temJogadores() {
+		return !this.jogadores.isEmpty();
+	}
 }
