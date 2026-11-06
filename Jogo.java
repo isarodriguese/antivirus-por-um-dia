@@ -139,9 +139,12 @@ public class Jogo {
     private void turnoNovoSetor(Jogador j, Setor setor, int acaoAtual) {
         int acao = acaoAtual;
         while(acao <= 2){
-            if(!setor.Inimigos()){ 
+            if(!setor.Inimigos()){
+
                 System.out.println();
-                System.out.println("Setor sem inimigos.");
+                interfaceJogo.imprimeCabecalho();
+                interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
+
                 exibeProcurar(1, setor);
                 System.out.println("2 - Mover");
                 int opcao = lerOpcao(2, 1, setor);
@@ -203,8 +206,10 @@ public class Jogo {
                             System.out.println("Vírus atacou " + alvo.getNome() + "! DEF: " + defAntes + " -> " + alvo.getDef());
                         else
 							System.out.println("Vírus errou o ataque em " + alvo.getNome() + ".");
-                        if(!alvo.estaVivo())
+                        if(!alvo.estaVivo()) {
+                            setor.removerJogador(alvo);
                             System.out.println("Jogador "+ alvo.getNome() +" eliminado.");
+                        }
                     }
                 }
             }
