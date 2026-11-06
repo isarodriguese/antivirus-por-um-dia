@@ -96,7 +96,7 @@ public class Jogo {
         interfaceJogo.imprimeCabecalho();
         interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
         if(setor.Inimigos())
-			turnoNovoSetor(j, setor, 2);
+			turnoNovoSetor(j, setor, 1);
         else
 			turnoSetorVisitado(j, setor);
     }
@@ -125,7 +125,7 @@ public class Jogo {
 					if(!modoJogo) return;   // o jogador encontrou a fonte
                     if(setor.Inimigos()){
                         if(acao <= 2)
-                            turnoNovoSetor(j, setor, 1);
+                            turnoNovoSetor(j, setor, acao);
                         return;
                     }
                     break;
@@ -136,9 +136,9 @@ public class Jogo {
         }
     }
 
-    private void turnoNovoSetor(Jogador j, Setor setor, int acoes) {
-        int acao = 1;
-        while(acao <= acoes){
+    private void turnoNovoSetor(Jogador j, Setor setor, int acaoAtual) {
+        int acao = acaoAtual;
+        while(acao <= 2){
             if(!setor.Inimigos()){ 
                 System.out.println();
                 System.out.println("Setor sem inimigos.");
@@ -155,12 +155,12 @@ public class Jogo {
                 continue;
             }
 
-            System.out.println("\n----Ação " + acao + "/" + acoes +  " do jogador " + j.getNome() + "----");
+            System.out.println("\n----Ação " + acao + "/2 do jogador " + j.getNome() + "----");
             System.out.println("1 - Atacar");
             exibeProcurar(2, setor);
             int opcaoMaxAcao = 2;
 
-            if (j.temHabilidadeEspecial() && acao == 1 && acoes == 2) { 
+            if (j.temHabilidadeEspecial() && acao == 1) { 
                 System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }    
@@ -200,10 +200,11 @@ public class Jogo {
                         virus.atacar(alvo);
 
                         if(alvo.getDef() < defAntes)
-                            System.out.println("Vírus atacou! DEF antes: " + defAntes + " DEF agora: " + alvo.getDef() + " virus atacou jogador " + alvo.getNome());
-                        
+                            System.out.println("Vírus atacou " + alvo.getNome() + "! DEF: " + defAntes + " -> " + alvo.getDef());
+                        else
+							System.out.println("Vírus errou o ataque em " + alvo.getNome() + ".");
                         if(!alvo.estaVivo())
-                            System.out.println("Jogador alvo eliminado.");
+                            System.out.println("Jogador "+ alvo.getNome() +" eliminado.");
                     }
                 }
             }
@@ -248,13 +249,13 @@ public class Jogo {
 
     private int lerOpcao(int opcaoMax, int opcaoProcurar, Setor setor){
         System.out.println("Digite a opção: ");
-        int opcao = teclado.nextInt();
+        int opcao = lerInt();
         while(opcao < 1 || opcao > opcaoMax || (opcao == opcaoProcurar && !setor.podeProcurar())){
             if(opcao == opcaoProcurar && !setor.podeProcurar())
                 System.out.println("Não é possível procurar em setor privado. Escolha outra opção.");
             else
                 System.out.println("Opção inválida, escolha entre 1 e " + opcaoMax + ": ");
-            opcao = teclado.nextInt();
+            opcao = lerInt();
         }
         return opcao;
     }
@@ -271,21 +272,22 @@ public class Jogo {
             System.out.println("2 - Opção indisponível (P1 não está neste setor)");
 
         System.out.println("Digite a opção: ");
-        int opcaoDef = teclado.nextInt();
+        int opcaoDef = lerInt();
         while(opcaoDef < 1 || opcaoDef > 2 || (opcaoDef == 2 && !(p1.estaVivo() && j.estaoJuntos(p1)))){
             if(opcaoDef == 2 && !(p1.estaVivo() && j.estaoJuntos(p1)))
                 System.out.println("Não é possível recuperar a defesa de P1 neste momento. Escolha outra opção: ");
             else
                 System.out.println("Opção inválida, escolha entre 1 e 2: ");
-            opcaoDef = teclado.nextInt();
+            opcaoDef = lerInt();
         }
         Jogador alvo;
         if(opcaoDef == 1)
             alvo = j;
         else
             alvo = p1;
-        if(suporte.recuperarDef(alvo))
-            System.out.println("Jogador com defesa recuperada!");
+
+		suporte.recuperarDef(alvo);
+        System.out.println("Jogador com defesa recuperada!");
     }
 
 	private void procurarNoSetor(Jogador j, Setor atual) {
@@ -320,10 +322,10 @@ public class Jogo {
                 System.out.println(d+1 + " - " + Direcao.getNome(d));
                 
         System.out.println("Digite a opção: ");
-        int direcaoescolhida = teclado.nextInt() - 1;
+        int direcaoescolhida = lerInt() - 1;
         while(!setororigem.temPorta(direcaoescolhida)){
             System.out.println("Não há portas nessa direção.");
-            direcaoescolhida = teclado.nextInt() - 1;
+            direcaoescolhida = lerInt() - 1;
         }
 
         Setor setordestino = tabuleiro.mover(j, setororigem, direcaoescolhida);
@@ -343,4 +345,13 @@ public class Jogo {
         }
         return setordestino;
     }
+
+	// Se o usuário digita algo que não é número, pede pra digitar de novo
+	private int lerInt() {
+		while (!teclado.hasNextInt()) {
+			System.out.println("Digite apenas números: ");
+			teclado.nextLine(); // descarta o que foi digitado
+		}
+		return teclado.nextInt();
+	}
 }
