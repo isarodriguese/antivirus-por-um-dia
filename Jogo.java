@@ -40,8 +40,7 @@ public class Jogo {
     public void executaJogo() {
         while(modoJogo){
             cicloAtual = cicloAtual + 1;
-            System.out.println();
-            System.out.println("------------Ciclo: " + cicloAtual + "/" + MAX_CICLOS + "------------");
+            interfaceJogo.imprimeCicloTurno(1, cicloAtual, MAX_CICLOS, null);
             for(Jogador j : jogadores){
                 if (j.estaVivo() && modoJogo) 
                     turnoJogador(j);
@@ -79,20 +78,14 @@ public class Jogo {
     }
 
     private void exibeResultado() {
-        System.out.println("----FIM DE JOGO----");
-        System.out.println("Motivo: " + fimDeJogo);
-        if(vitoria)
-            System.out.println("Parabéns!!");
-        else
-            System.out.println("Derrota...");
-        
+        interfaceJogo.imprimeResultado(vitoria, fimDeJogo);
         teclado.close();
     }
 
     private void turnoJogador(Jogador j) {
         Setor setor = tabuleiro.getSetor(j.getX(), j.getY()); 
 
-        System.out.println("\nVez do jogador: " + j.getNome());
+        interfaceJogo.imprimeCicloTurno(2, 0, 0, j);
         interfaceJogo.imprimeCabecalho();
         interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
         if(setor.Inimigos())
@@ -104,18 +97,15 @@ public class Jogo {
     private void turnoSetorVisitado(Jogador j, Setor setor, int acaoAtual){
         int acao = acaoAtual;
         while(acao <= 2){
-            System.out.println();
+            interfaceJogo.imprimeCicloTurno(3, 0, 0, null);
             if(acao == 2){
                 interfaceJogo.imprimeCabecalho();
                 interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
             }
-            System.out.println("\n----Ação " + acao + "/2 do jogador " + j.getNome() + "----");
-            exibeProcurar(1, setor);
-            System.out.println("2 - Mover");
+            interfaceJogo.imprimeMenuAcao(false, j, setor, acao);
             int opcaoMaxAcao = 2;
 
             if (j.temHabilidadeEspecial() && acao == 1){ 
-                System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }
 
@@ -148,18 +138,15 @@ public class Jogo {
                 turnoSetorVisitado(j, setor, acao);
                 return;
             }
-            System.out.println();
+            interfaceJogo.imprimeCicloTurno(3, 0, 0, null);
             if(acao == 2){
                 interfaceJogo.imprimeCabecalho();
                 interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
             }
-            System.out.println("\n----Ação " + acao + "/2 do jogador " + j.getNome() + "----");
-            System.out.println("1 - Atacar");
-            exibeProcurar(2, setor);
+            interfaceJogo.imprimeMenuAcao(true, j, setor, acao);
             int opcaoMaxAcao = 2;
 
             if (j.temHabilidadeEspecial() && acao == 1) { 
-                System.out.println("3 - Recuperar defesa");
                 opcaoMaxAcao = 3;
             }    
 
@@ -182,6 +169,7 @@ public class Jogo {
 
     private void turnoInimigo(){
         boolean houveAtaque = false;
+        interfaceJogo.imprimeCicloTurno(4, 0, 0, null);
 
         for(int x = 1; x <= Tabuleiro.TAMANHO; x++){
             for(int y = 1; y <= Tabuleiro.TAMANHO; y++){
@@ -197,10 +185,7 @@ public class Jogo {
                         int defAntes = alvo.getDef();
                         virus.atacar(alvo);
 
-                        if(alvo.getDef() < defAntes)
-                            System.out.println("Vírus atacou " + alvo.getNome() + "! DEF: " + defAntes + " -> " + alvo.getDef());
-                        else
-							System.out.println("Vírus errou o ataque em " + alvo.getNome() + ".");
+                        interfaceJogo.imprimeCombate(2, alvo, virus, i + 1, defAntes, false);
                         if(!alvo.estaVivo()) {
                             setor.removerJogador(alvo);
                             String nomealvo = alvo.getNome();
@@ -210,7 +195,7 @@ public class Jogo {
                                 fimDeJogo = "P1 foi eliminado";
                             }
 
-                            System.out.println("Jogador "+ alvo.getNome() +" eliminado.");
+                            interfaceJogo.imprimeCombate(3, alvo, null, 0, 0, false);
                         }
                     }
                 }
@@ -218,7 +203,7 @@ public class Jogo {
         }
 
         if(!houveAtaque)
-            System.out.println("Nenhum vírus atacou neste ciclo.");
+            interfaceJogo.imprimeCombate(4, null, null, 0, 0, false);
     }
 
     private List<Jogador> jogadoresVivos(Setor setor){
@@ -232,34 +217,27 @@ public class Jogo {
 
     private void atacarVirus(Jogador j, Setor setor) {
         List<Inimigo> inimigos = setor.getInimigos();
-        Inimigo alvo = inimigos.get(aleatorio.nextInt(inimigos.size())); // Pega um inimigo aleatório
+        int indiceAlvo = aleatorio.nextInt(inimigos.size());
+        Inimigo alvo = inimigos.get(indiceAlvo); // Pega um inimigo aleatório
 
         if(setor.ataqueAcerta()) {
             j.atacar(alvo);
-            System.out.println("Alvo atingido! DEF do vírus: " + alvo.getDef());
+            interfaceJogo.imprimeCombate(1, null, alvo, indiceAlvo + 1, 0, true);
         }
         else
-            System.out.println("O ataque falhou.");
+            interfaceJogo.imprimeCombate(1, null, alvo, indiceAlvo + 1, 0, false);
         
         setor.removerMortos();
     }
 
-   private void exibeProcurar(int numero, Setor setor){
-        if(setor.podeProcurar())
-            System.out.println(numero + " - Procurar");
-        else
-            System.out.println(numero + " - Procurar (indisponivel em setor privado)");
-
-    }
-
     private int lerOpcao(int opcaoMax, int opcaoProcurar, Setor setor){
-        System.out.println("Digite a opção: ");
+        interfaceJogo.imprimeEntradaValidacao(1, 0);
         int opcao = lerInt();
         while(opcao < 1 || opcao > opcaoMax || (opcao == opcaoProcurar && !setor.podeProcurar())){
             if(opcao == opcaoProcurar && !setor.podeProcurar())
-                System.out.println("Não é possível procurar em setor privado. Escolha outra opção.");
+                interfaceJogo.imprimeEntradaValidacao(2, 0);
             else
-                System.out.println("Opção inválida, escolha entre 1 e " + opcaoMax + ": ");
+                interfaceJogo.imprimeEntradaValidacao(3, opcaoMax);
             opcao = lerInt();
         }
         return opcao;
@@ -269,20 +247,14 @@ public class Jogo {
         JogadorSuporte suporte = (JogadorSuporte) j;
         Jogador p1 = jogadores.get(0);
         
-        System.out.println("Recuperar defesa de: ");
-        System.out.println("1 - P2 (Você)");
-        if(p1.estaVivo() && j.estaoJuntos(p1))
-            System.out.println("2 - P1");
-        else
-            System.out.println("2 - Opção indisponível (P1 não está neste setor)");
-
-        System.out.println("Digite a opção: ");
+        interfaceJogo.imprimeAcoes(3, j, p1, null, 0, 0);
+        interfaceJogo.imprimeEntradaValidacao(1, 0);
         int opcaoDef = lerInt();
         while(opcaoDef < 1 || opcaoDef > 2 || (opcaoDef == 2 && !(p1.estaVivo() && j.estaoJuntos(p1)))){
             if(opcaoDef == 2 && !(p1.estaVivo() && j.estaoJuntos(p1)))
-                System.out.println("Não é possível recuperar a defesa de P1 neste momento. Escolha outra opção: ");
+                interfaceJogo.imprimeEntradaValidacao(4, 0);
             else
-                System.out.println("Opção inválida, escolha entre 1 e 2: ");
+                interfaceJogo.imprimeEntradaValidacao(3, 2);
             opcaoDef = lerInt();
         }
         Jogador alvo;
@@ -292,58 +264,44 @@ public class Jogo {
             alvo = p1;
 
 		suporte.recuperarDef(alvo);
-        System.out.println("Jogador com defesa recuperada!");
+        interfaceJogo.imprimeAcoes(4, alvo, null, null, 0, 0);
     }
 
 	private void procurarNoSetor(Jogador j, Setor atual) {
 		teclado.nextLine();
-		System.out.println("Digite Enter para rolar o dado!");
+		interfaceJogo.imprimeAcoes(1, null, null, null, 0, 0);
 		teclado.nextLine();
 
+		int inimigosAntes = atual.getInimigos().size();
 		int numero = j.procurar(atual);
 		atual.removerMortos();
+		int inimigosEliminados = inimigosAntes - atual.getInimigos().size();
 
-		System.out.print("Você tirou "+numero+" e ");
-		switch (numero) {
-			case 4:
-				System.out.println("ganhou 1 de DEF!");
-				break;
-			case 5:
-				System.out.println("ganhou 2 de DEF!");
-				break;
-			case 6:
-				System.out.println("fez todos os inimigos perderem 1 de DEF!");
-				break;
-			default:
-				System.out.println("não ganhou nada.");
-				break;
-		}
+		interfaceJogo.imprimeAcoes(2, j, null, null, numero, inimigosEliminados);
 	}
 
     private Setor moverJogador(Jogador j, Setor setororigem){
-        System.out.println("Direções:");
-        for(int d = 0; d < Direcao.TOTAL; d++)
-            if(setororigem.temPorta(d))
-                System.out.println(d+1 + " - " + Direcao.getNome(d));
-                
-        System.out.println("Digite a opção: ");
+        interfaceJogo.imprimeAcoes(5, null, null, setororigem, 0, 0);
+        interfaceJogo.imprimeEntradaValidacao(1, 0);
         int direcaoescolhida = lerInt() - 1;
         while(direcaoescolhida < 0 || direcaoescolhida >= Direcao.TOTAL || !setororigem.temPorta(direcaoescolhida)){
-            System.out.println("Não há portas nessa direção.");
+            interfaceJogo.imprimeEntradaValidacao(5, 0);
             direcaoescolhida = lerInt() - 1;
         }
 
         Setor setordestino = tabuleiro.mover(j, setororigem, direcaoescolhida);
         if(setordestino == null){
-            System.out.println("Não foi possível mover.");
+            interfaceJogo.imprimeEntradaValidacao(6, 0);
             return setororigem;
         }
 
         if(tabuleiro.ehFonte(setordestino)){
-            System.out.println("Você encontrou a fonte de infecção");
+            interfaceJogo.imprimeAcoes(6, null, null, null, 0, 0);
             vitoria = true;
             modoJogo = false;
             fimDeJogo = j.getNome() + " encontrou a fonte de infecção.";
+        } else {
+            interfaceJogo.imprimeAcoes(7, j, null, setordestino, 0, 0);
         }
         return setordestino;
     }
@@ -351,7 +309,7 @@ public class Jogo {
 	// Se o usuário digita algo que não é número, pede pra digitar de novo
 	private int lerInt() {
 		while (!teclado.hasNextInt()) {
-			System.out.println("Digite apenas números: ");
+			interfaceJogo.imprimeEntradaValidacao(7, 0);
 			teclado.nextLine(); // descarta o que foi digitado
 		}
 		return teclado.nextInt();
