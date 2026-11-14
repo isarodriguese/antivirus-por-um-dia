@@ -35,10 +35,6 @@ public abstract class Setor {
 		return this.y;
 	}
 
-	public boolean foiVisitado() {
-		return this.visitado;
-	}
-
 	// Portas
 	public void abrirPorta(int direcao) {
 		this.portas[direcao] = true;
