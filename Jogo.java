@@ -89,12 +89,12 @@ public class Jogo {
         interfaceJogo.imprimeCabecalho();
         interfaceJogo.imprimeTabuleiro(tabuleiro, jogadores);
         if(setor.Inimigos())
-			turnoNovoSetor(j, setor, 1);
+			turnoComInimigos(j, setor, 1);
         else
-			turnoSetorVisitado(j, setor, 1);
+			turnoSemInimigos(j, setor, 1);
     }
 
-    private void turnoSetorVisitado(Jogador j, Setor setor, int acaoAtual){
+    private void turnoSemInimigos(Jogador j, Setor setor, int acaoAtual){
         int acao = acaoAtual;
         while(acao <= 2){
             interfaceJogo.imprimeCicloTurno(3, 0, 0, null);
@@ -120,7 +120,7 @@ public class Jogo {
 					if(!modoJogo) return;   // o jogador encontrou a fonte
                     if(setor.Inimigos()){
                         if(acao <= 2)
-                            turnoNovoSetor(j, setor, acao);
+                            turnoComInimigos(j, setor, acao);
                         return;
                     }
                     break;
@@ -131,11 +131,11 @@ public class Jogo {
         }
     }
 
-    private void turnoNovoSetor(Jogador j, Setor setor, int acaoAtual) {
+    private void turnoComInimigos(Jogador j, Setor setor, int acaoAtual) {
         int acao = acaoAtual;
         while(acao <= 2){
             if(!setor.Inimigos()){
-                turnoSetorVisitado(j, setor, acao);
+                turnoSemInimigos(j, setor, acao);
                 return;
             }
             interfaceJogo.imprimeCicloTurno(3, 0, 0, null);
